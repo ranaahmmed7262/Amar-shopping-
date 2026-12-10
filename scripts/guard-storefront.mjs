@@ -25,7 +25,7 @@ const requiredAnchors = [
 ];
 
 let failed = false;
-const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js", "mobile-bottom-navigation.js"];
+const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js", "mobile-bottom-navigation.js", "scripts/test-mobile-bottom-navigation.mjs"];
 for (const file of [...requiredExternalScripts, "scripts/update-sitemap.mjs"]) {
   if (!fs.existsSync(path.resolve(file))) {
     console.error(`FAIL: required external script is missing: ${file}`);
@@ -108,6 +108,16 @@ if (checked === 0) {
   failed = true;
 } else if (!failed) {
   console.log(`PASS: syntax checked ${checked} inline JavaScript blocks`);
+}
+
+const mobileNavTest = spawnSync(process.execPath, [path.resolve("scripts/test-mobile-bottom-navigation.mjs")], { encoding: "utf8" });
+if (mobileNavTest.status !== 0) {
+  console.error("FAIL: mobile bottom navigation behavior tests");
+  if (mobileNavTest.stdout) console.error(mobileNavTest.stdout.trim());
+  if (mobileNavTest.stderr) console.error(mobileNavTest.stderr.trim());
+  failed = true;
+} else {
+  console.log(mobileNavTest.stdout.trim());
 }
 
 if (failed) process.exit(1);
