@@ -51,6 +51,31 @@ for (const anchor of requiredAnchors) {
   }
 }
 
+const mobileNavActions = ["home", "products", "track", "cart", "account"];
+if (!html.includes('id="amarMobileNav"')) {
+  console.error("FAIL: mobile quick navigation markup is missing");
+  failed = true;
+}
+for (const action of mobileNavActions) {
+  if (!html.includes(`data-mobile-nav="${action}"`)) {
+    console.error(`FAIL: mobile navigation action is missing: ${action}`);
+    failed = true;
+  }
+}
+for (const target of ["homeHero", "products", "publicOrderTracking", "cartBtn", "accountBtn"]) {
+  const targetPattern = new RegExp(`\\\\bid=["']${target}["']`);
+  if (!targetPattern.test(html)) {
+    console.error(`FAIL: mobile navigation target is missing: ${target}`);
+    failed = true;
+  }
+}
+if (!html.includes("max-width:720px") || !html.includes("./mobile-bottom-navigation.js")) {
+  console.error("FAIL: responsive mobile navigation styles or script reference are missing");
+  failed = true;
+} else {
+  console.log("PASS: mobile navigation actions, targets and responsive integration");
+}
+
 const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let checked = 0;
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "amar-shopping-guard-"));
