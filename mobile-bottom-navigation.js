@@ -1,5 +1,6 @@
-/* Additive mobile quick navigation. Uses existing storefront controls and sections. */
+/* Additive mobile quick navigation. Existing storefront actions remain authoritative. */
 (() => {
+  "use strict";
   const nav = document.getElementById("amarMobileNav");
   if (!nav) return;
 
@@ -8,21 +9,21 @@
     products: document.getElementById("products"),
     track: document.getElementById("publicOrderTracking")
   };
+  const buttons = [...nav.querySelectorAll("[data-mobile-nav]")];
 
-  const activate = (button) => {
-    nav.querySelectorAll("[data-mobile-nav]").forEach((item) => {
-      const selected = item === button;
-      item.classList.toggle("is-active", selected);
-      if (selected) item.setAttribute("aria-current", "page");
-      else item.removeAttribute("aria-current");
+  const activate = (action) => {
+    buttons.forEach((button) => {
+      const selected = button.dataset.mobileNav === action;
+      button.classList.toggle("is-active", selected);
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
     });
   };
 
   nav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-mobile-nav]");
-    if (!button) return;
+    if (!button || !nav.contains(button)) return;
     const action = button.dataset.mobileNav;
-    activate(button);
 
     if (action === "cart") {
       document.getElementById("cartBtn")?.click();
@@ -34,17 +35,36 @@
     }
 
     const target = destinations[action];
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!target) return;
+    activate(action);
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
   });
 
-  const menu = document.getElementById("menuTrigger");
-  const shade = document.getElementById("sideShade");
-  const drawer = document.getElementById("sideDrawer");
+  // Keep the selected destination in sync when customers scroll normally.
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible?.target?.id === "homeHero") activate("home");
+      if (visible?.target?.id === "products") activate("products");
+      if (visible?.target?.id === "publicOrderTracking") activate("track");
+    }, { rootMargin: "-18% 0px -58% 0px", threshold: [0, 0.15, 0.35, 0.6] });
+    Object.values(destinations).forEach((section) => section && observer.observe(section));
+  }
+
+  // Hide the bottom bar while the existing hamburger drawer is open.
   const syncDrawerState = () => {
-    const open = document.body.classList.contains("menu-open");
-    nav.classList.toggle("is-obscured", open);
+    nav.classList.toggle("is-obscured", document.body.classList.contains("menu-open"));
   };
-  menu?.addEventListener("click", () => requestAnimationFrame(syncDrawerState));
-  shade?.addEventListener("click", () => requestAnimationFrame(syncDrawerState));
-  drawer?.querySelector("#drawerClose")?.addEventListener("click", () => requestAnimationFrame(syncDrawerState));
+  syncDrawerState();
+  if ("MutationObserver" in window) {
+    new MutationObserver(syncDrawerState).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+  }
 })();
