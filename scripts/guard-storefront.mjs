@@ -19,10 +19,13 @@ const requiredAnchors = [
   "loadAdminOrders",
   "All-in-One",
   "Master Control",
+  "amarMobileNav",
+  "amar-mobile-bottom-nav-v1",
+  "./mobile-bottom-navigation.js",
 ];
 
 let failed = false;
-const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js"];
+const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js", "mobile-bottom-navigation.js", "scripts/test-mobile-bottom-navigation.mjs"];
 for (const file of [...requiredExternalScripts, "scripts/update-sitemap.mjs"]) {
   if (!fs.existsSync(path.resolve(file))) {
     console.error(`FAIL: required external script is missing: ${file}`);
@@ -46,6 +49,31 @@ for (const anchor of requiredAnchors) {
   } else {
     console.log(`PASS: protected feature anchor present: ${anchor}`);
   }
+}
+
+const mobileNavActions = ["home", "products", "track", "cart", "account"];
+if (!html.includes('id="amarMobileNav"')) {
+  console.error("FAIL: mobile quick navigation markup is missing");
+  failed = true;
+}
+for (const action of mobileNavActions) {
+  if (!html.includes(`data-mobile-nav="${action}"`)) {
+    console.error(`FAIL: mobile navigation action is missing: ${action}`);
+    failed = true;
+  }
+}
+for (const target of ["homeHero", "products", "publicOrderTracking", "cartBtn", "accountBtn"]) {
+  const targetPattern = new RegExp("\\bid=[\"']" + target + "[\"']");
+  if (!targetPattern.test(html)) {
+    console.error(`FAIL: mobile navigation target is missing: ${target}`);
+    failed = true;
+  }
+}
+if (!html.includes("max-width:720px") || !html.includes("./mobile-bottom-navigation.js")) {
+  console.error("FAIL: responsive mobile navigation styles or script reference are missing");
+  failed = true;
+} else {
+  console.log("PASS: mobile navigation actions, targets and responsive integration");
 }
 
 const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
@@ -80,6 +108,16 @@ if (checked === 0) {
   failed = true;
 } else if (!failed) {
   console.log(`PASS: syntax checked ${checked} inline JavaScript blocks`);
+}
+
+const mobileNavTest = spawnSync(process.execPath, [path.resolve("scripts/test-mobile-bottom-navigation.mjs")], { encoding: "utf8" });
+if (mobileNavTest.status !== 0) {
+  console.error("FAIL: mobile bottom navigation behavior tests");
+  if (mobileNavTest.stdout) console.error(mobileNavTest.stdout.trim());
+  if (mobileNavTest.stderr) console.error(mobileNavTest.stderr.trim());
+  failed = true;
+} else {
+  console.log(mobileNavTest.stdout.trim());
 }
 
 if (failed) process.exit(1);

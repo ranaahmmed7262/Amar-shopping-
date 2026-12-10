@@ -7,9 +7,12 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "android:prepare": "mkdir -p www && cp index.html www/index.html && cap sync android"
+    "android:prepare": "mkdir -p www && cp index.html www/index.html && cap sync android",
+    "test:mobile-nav": "node scripts/test-mobile-bottom-navigation.mjs"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.8.1",
