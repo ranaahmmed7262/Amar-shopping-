@@ -25,7 +25,7 @@ const requiredAnchors = [
 ];
 
 let failed = false;
-const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js"];
+const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js", "mobile-bottom-navigation.js"];
 for (const file of [...requiredExternalScripts, "scripts/update-sitemap.mjs"]) {
   if (!fs.existsSync(path.resolve(file))) {
     console.error(`FAIL: required external script is missing: ${file}`);
