@@ -27,3 +27,6 @@ jobs:
 
       - name: Check protected storefront features and JavaScript syntax
         run: node scripts/guard-storefront.mjs
+
+      - name: Test mobile bottom navigation behavior
+        run: npm run test:mobile-nav
