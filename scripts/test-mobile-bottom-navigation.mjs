@@ -54,7 +54,7 @@ class MutationObserverMock {
   constructor(callback) { this.callback = callback; mutationObservers.push(this); }
   observe() {}
 }
-const window = { matchMedia: () => ({ matches: false }) };
+const window = { matchMedia: () => ({ matches: false }), IntersectionObserver: IntersectionObserverMock, MutationObserver: MutationObserverMock };
 const source = fs.readFileSync(new URL("../mobile-bottom-navigation.js", import.meta.url), "utf8");
 vm.runInNewContext(source, {
   document, window,
