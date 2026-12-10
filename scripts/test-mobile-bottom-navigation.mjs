@@ -20,7 +20,7 @@ const actions = ["home", "products", "track", "cart", "account"];
 const buttons = actions.map((action) => ({
   dataset: { mobileNav: action },
   classList: classList(action === "home" ? ["is-active"] : []),
-  attributes: {},
+  attributes: action === "home" ? { "aria-current": "page" } : {},
   setAttribute(name, value) { this.attributes[name] = value; },
   removeAttribute(name) { delete this.attributes[name]; }
 }));
