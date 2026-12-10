@@ -63,7 +63,7 @@ for (const action of mobileNavActions) {
   }
 }
 for (const target of ["homeHero", "products", "publicOrderTracking", "cartBtn", "accountBtn"]) {
-  const targetPattern = new RegExp(`\\\\bid=["']${target}["']`);
+  const targetPattern = new RegExp("\\bid=[\"']" + target + "[\"']");
   if (!targetPattern.test(html)) {
     console.error(`FAIL: mobile navigation target is missing: ${target}`);
     failed = true;
