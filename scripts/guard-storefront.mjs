@@ -19,6 +19,9 @@ const requiredAnchors = [
   "loadAdminOrders",
   "All-in-One",
   "Master Control",
+  "amarMobileNav",
+  "amar-mobile-bottom-nav-v1",
+  "./mobile-bottom-navigation.js",
 ];
 
 let failed = false;
