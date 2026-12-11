@@ -74,3 +74,17 @@ Use only:
 - **NOT VERIFIED** — evidence is insufficient.
 
 Never describe a feature as fully working based only on source-code presence or successful deployment.
+
+## 8. Current automated contract coverage (2026-12-11)
+
+The storefront protection workflow now runs:
+- JavaScript syntax checks for the customer, order, team and Admin workspace modules and the sitemap script;
+- protected storefront anchors, including the private Admin entry, OTP status check, order tracking RPC, realtime order channel, Master Control and mobile navigation;
+- focused mobile navigation behavior tests for all five actions, active-section updates and hamburger drawer visibility;
+- storefront contract tests for customer profile/password/tracking, seller and product flows, Admin panels, team handoffs, order management, Maya integration anchors, SEO files and public-key-only browser configuration.
+
+These tests are source/contract tests. They do not substitute for a real browser, Supabase role-matrix, OTP email, payment gateway, courier, or Android device test. Those remain NOT VERIFIED until a safe staging environment and test accounts are available.
+
+## 9. Known audit findings requiring separate security review
+
+The 2026-12-11 Supabase read-only advisor snapshot reports SECURITY DEFINER functions executable by anon or authenticated, disabled leaked-password protection, overlapping permissive SELECT policies, RLS-enabled internal tables with no policies, unindexed foreign keys and unused indexes. Do not blanket-revoke function execution or rewrite policies: checkout, public phone-based tracking, OTP verification and team/admin workflows depend on specific functions. Review each function's body, caller roles, grants and UI use; prepare a minimal rollbackable migration and obtain separate approval before any production privilege, Auth, RLS or schema change.
