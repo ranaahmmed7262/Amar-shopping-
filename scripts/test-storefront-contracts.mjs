@@ -57,7 +57,7 @@ for (const id of requiredIds) {
 const requiredText = [
   "pattern=\"[0-9]{6}\"", "maxlength=\"6\"", "track_order_by_phone",
   "checkout_order_customer", "amar-admin-orders-live", "Master Control",
-  "Free Mode", "maya-ai-assistant", "commissionReport", "adminTeamManager",
+  "Free Mode", "maya-ai-assistant", "commissionReport", "amarTeamManager",
   "data-mobile-nav=\"home\"", "data-mobile-nav=\"products\"",
   "data-mobile-nav=\"track\"", "data-mobile-nav=\"cart\"",
   "data-mobile-nav=\"account\""
