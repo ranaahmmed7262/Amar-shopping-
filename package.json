@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "android:prepare": "mkdir -p www && cp index.html www/index.html && cap sync android",
-    "test:mobile-nav": "node scripts/test-mobile-bottom-navigation.mjs"
+    "test:mobile-nav": "node scripts/test-mobile-bottom-navigation.mjs",
+    "test:storefront-contracts": "node scripts/test-storefront-contracts.mjs"
   },
   "engines": {
     "node": ">=22"
