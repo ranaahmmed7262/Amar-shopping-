@@ -25,7 +25,7 @@ const requiredAnchors = [
 ];
 
 let failed = false;
-const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js", "mobile-bottom-navigation.js", "scripts/test-mobile-bottom-navigation.mjs"];
+const requiredExternalScripts = ["order-management-dashboard.js", "customer-management-dashboard.js", "customer-account-dashboard.js", "admin-team-management.js", "admin-command-center.js", "mobile-bottom-navigation.js", "scripts/test-mobile-bottom-navigation.mjs", "scripts/test-storefront-contracts.mjs"];
 for (const file of [...requiredExternalScripts, "scripts/update-sitemap.mjs"]) {
   if (!fs.existsSync(path.resolve(file))) {
     console.error(`FAIL: required external script is missing: ${file}`);
@@ -108,6 +108,16 @@ if (checked === 0) {
   failed = true;
 } else if (!failed) {
   console.log(`PASS: syntax checked ${checked} inline JavaScript blocks`);
+}
+
+const storefrontContractTest = spawnSync(process.execPath, [path.resolve("scripts/test-storefront-contracts.mjs")], { encoding: "utf8" });
+if (storefrontContractTest.status !== 0) {
+  console.error("FAIL: storefront feature contract tests");
+  if (storefrontContractTest.stdout) console.error(storefrontContractTest.stdout.trim());
+  if (storefrontContractTest.stderr) console.error(storefrontContractTest.stderr.trim());
+  failed = true;
+} else {
+  console.log(storefrontContractTest.stdout.trim());
 }
 
 const mobileNavTest = spawnSync(process.execPath, [path.resolve("scripts/test-mobile-bottom-navigation.mjs")], { encoding: "utf8" });
